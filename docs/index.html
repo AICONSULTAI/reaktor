@@ -3,26 +3,37 @@
 <head>
 <meta charset="utf-8">
 <title>Reaktor</title>
-<meta name="claude:search" content="Reaktor ist ein Reaktionsspiel für zwei bis acht Leute, jeder am eigenen Handy per Raumcode oder bis zu vier an einem Gerät. 16 Minispiele zeigen Bilder, und wer im richtigen Moment zuerst auf seine farbige Taste drückt, bekommt den Punkt. Nachbau des Spielprinzips von 2 Player Reactor, 2 Spieler Reaktor.">
+<meta name="claude:search" content="Reaktor ist ein Reaktionsspiel für zwei bis acht Leute, jeder am eigenen Handy per Raumcode oder bis zu vier an einem Gerät. 16 Minispiele zeigen Bilder, und wer im richtigen Moment zuerst auf seine farbige Taste drückt, bekommt den Punkt. Die Tasten sind lustige Figuren in einem leuchtenden Reaktorbecken. Nachbau des Spielprinzips von 2 Player Reactor, 2 Spieler Reaktor.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#A9C0B0">
+<meta name="theme-color" content="#0B3FA8">
 <meta name="description" content="Reaktionsspiel für zwei bis acht Leute. Jeder am eigenen Handy oder alle an einem Gerät. Wer im richtigen Moment zuerst drückt, bekommt den Punkt.">
 <meta property="og:title" content="Reaktor">
 <meta property="og:description" content="Zwei bis acht Leute, jeder am eigenen Handy. Wer im richtigen Moment zuerst drückt, bekommt den Punkt.">
+<meta property="og:image" content="https://aiconsultai.github.io/reaktor/icons/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://aiconsultai.github.io/reaktor/">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="menue">
-  <section class="pult">
+  <header class="held">
+    <div class="wasser"></div>
+    <button class="ente" aria-label="Quietscheente"></button>
     <h1>Reaktor</h1>
-    <p class="regel">Alle sehen dasselbe Bild. Wer im richtigen Moment zuerst drückt, bekommt einen Punkt. Wer falsch drückt, verliert einen.</p>
+    <div id="dabei"></div>
+  </header>
+  <div class="tafel">
+  <section class="pult">
+    <p class="regel">Alle sehen dasselbe Bild. Wer im richtigen Moment zuerst draufhaut, bekommt einen Punkt. Wer sich verdrückt, verliert einen.</p>
 
     <fieldset class="modus schalter">
       <legend>Womit spielt ihr?</legend>
@@ -42,7 +53,6 @@
         <div><p id="raum-text"></p><strong id="raum-code"></strong><button id="teilen" class="leise">Link teilen</button></div>
         <canvas id="qr" role="img" aria-label="QR-Code zum Beitreten"></canvas>
       </div>
-      <div id="dabei"></div>
       <p id="warte"></p>
       <button id="verlassen" class="leise">Raum verlassen</button>
     </div>
@@ -77,6 +87,7 @@
     <div class="liste"></div>
     <div class="fuss"><button id="eigenes" class="los zwei"></button></div>
   </section>
+  </div>
 </main>
 
 <div id="spiel" hidden>

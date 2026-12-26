@@ -1,2 +1,2 @@
-{ "name": "Reaktor", "short_name": "Reaktor", "lang": "de", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#A9C0B0", "theme_color": "#A9C0B0",
+{ "name": "Reaktor", "short_name": "Reaktor", "lang": "de", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#0B3FA8", "theme_color": "#0B3FA8",
   "icons": [ { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }, { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" } ] }

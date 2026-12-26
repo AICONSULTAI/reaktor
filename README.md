@@ -8,6 +8,10 @@ Reaktionsspiel für zwei bis acht Leute. Auf dem Bildschirm läuft ein Minispiel
 
 **Alle an einem Gerät** (bis vier Leute): Das Handy liegt zwischen den Spielern, jede Seite sieht das Spiel richtig herum. Am Laptop hat jeder eine Taste auf der Tastatur (A und L zu zweit, A, G und L zu dritt, A, D, J und L zu viert).
 
+## Wer mitspielt
+
+Jede Taste ist eine Figur: Rüdiger (rot), Bärbel (blau), Gerd (gelb), Gudrun (grün), Otto (orange), Lutz (lila), Tilli (türkis) und Rosi (rosa). Wer trifft, setzt die Sonnenbrille auf. Wer sich verdrückt, sieht Kreuze.
+
 ## Starten
 
 Es gibt nichts zu bauen und nichts zu installieren. Ein beliebiger Webserver im Ordner genügt:
@@ -42,7 +46,7 @@ Alle gibt es in vier Stufen: Leicht, Mittel, Schwer und Irre.
 
 Die Seite liegt in `docs/` und wird von dort über GitHub Pages ausgeliefert.
 
-`js/spiele.js` enthält die Minispiele. Jedes liefert eine Folge von Bildern mit der Angabe, ob man gerade drücken darf. Ein neues Minispiel ist ein weiterer Eintrag in dieser Liste. `js/main.js` steuert Menü, Partie und Punkte, `js/zeichnen.js` malt die Figuren.
+`js/spiele.js` enthält die Minispiele. Jedes liefert eine Folge von Bildern mit der Angabe, ob man gerade drücken darf. Ein neues Minispiel ist ein weiterer Eintrag in dieser Liste. `js/main.js` steuert Menü, Partie und Punkte, `js/zeichnen.js` malt die Minispiele. Die acht Figuren und alle Sprüche stehen in `js/figuren.js`, das Reaktorbecken und das Konfetti in `js/becken.js`.
 
 `js/netz.js` verbindet die Handys direkt miteinander (WebRTC über PeerJS). Der öffentliche PeerJS-Server vermittelt nur den Verbindungsaufbau. Das Handy, das den Raum öffnet, verschickt je Runde eine Zufallszahl, aus der alle dieselbe Bildfolge berechnen. Gewertet wird die Reaktionszeit auf dem eigenen Gerät, damit eine langsame Verbindung kein Nachteil ist.
 
@@ -50,4 +54,4 @@ Die Seite liegt in `docs/` und wird von dort über GitHub Pages ausgeliefert.
 
 Das Spielprinzip stammt von „2 Player Reactor“ (deutsch „2 Spieler Reaktor“) von cool cherry trees. Dieses Projekt ist ein unabhängiger Nachbau und steht in keiner Verbindung zum Hersteller. Code, Grafik und Töne sind neu, aus dem Original wurde nichts übernommen.
 
-Die Schrift B612 steht unter der SIL Open Font License, siehe `docs/fonts/OFL.txt`. PeerJS und der QR-Code-Generator von Kazuhiko Arase stehen unter der MIT-Lizenz und liegen in `docs/lib/`.
+Die Schriften B612 und Bagel Fat One stehen unter der SIL Open Font License, siehe `docs/fonts/OFL.txt` und `docs/fonts/OFL-BagelFatOne.txt`. PeerJS und der QR-Code-Generator von Kazuhiko Arase stehen unter der MIT-Lizenz und liegen in `docs/lib/`.

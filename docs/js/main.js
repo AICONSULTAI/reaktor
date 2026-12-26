@@ -1,13 +1,14 @@
 import { SPIELE, Runde, misch } from './spiele.js';
-import { B, H, GLAS } from './zeichnen.js';
+import { B, H } from './zeichnen.js';
+import { FIGUREN, NAMEN, SPRUCH, gesicht, spruch } from './figuren.js';
+import { beckenSvg, ENTE, WELLE, grund, effekt } from './becken.js';
 import { neueSaat } from './zufall.js';
 import * as Netz from './netz.js';
 import * as Ton from './ton.js';
 
 const $ = (s, w = document) => w.querySelector(s);
-const NAMEN = ['Rot', 'Blau', 'Gelb', 'Grün', 'Orange', 'Lila', 'Türkis', 'Rosa'];
 const RUNDEN = 5, SCHNELL = 6;
-const INTRO = 3200, PAUSE = 1900, GEDULD = 1500;
+const INTRO = 3200, PAUSE = 2200, GEDULD = 1500;
 // Alle an einem Laptop: welche Buchstaben gelten bei 2, 3 und 4 Leuten
 const BUCHSTABEN = { 2: 'al', 3: 'agl', 4: 'adjl' };
 // Alle an einem Handy: wer sitzt oben
@@ -28,11 +29,12 @@ function male(cv, spiel, bild, ms, fertig) {
   const g = cv.getContext('2d'), w = cv.width, h = cv.height;
   if (!w || !h) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = bild.flaeche || GLAS; g.fillRect(0, 0, w, h);
+  if (bild.flaeche) { g.fillStyle = bild.flaeche; g.fillRect(0, 0, w, h); } else grund(g, w, h);
   let k = Math.min((w * 0.96) / B, (h * 0.95) / H);
   if (bild.frisch && ms < 90 && !fertig) k *= 0.93 + 0.07 * (ms / 90);
   g.setTransform(k, 0, 0, k, (w - k * B) / 2, (h - k * H) / 2);
   spiel.male(g, bild, ms, fertig);
+  g.setTransform(1, 0, 0, 1, 0, 0);
 }
 function passeAn(cv) {
   const d = Math.min(window.devicePixelRatio || 1, 3), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
@@ -117,9 +119,32 @@ function vomChef(m) {
 
 // ---------- Menü ----------
 const werBox = $('.wer'), liste = $('.liste');
+const kappe = (i, mehr = '') => `<span class="kappe">${gesicht(i)}${mehr}</span>`;
+$('.wasser').innerHTML = WELLE + beckenSvg();
+$('.ente').innerHTML = ENTE;
+$('.ente').onclick = () => { if (wahl.ton) { Ton.wecke(); Ton.quak(); } const e = $('.ente'); e.classList.remove('huepft'); void e.offsetWidth; e.classList.add('huepft'); };
+// Die Figuren stehen auf den Brennstäben: ohne Raum alle acht, im Raum nur, wer da ist
+let imBecken = '';
+function fuelleBecken(wer, ich) {
+  const neu = JSON.stringify([wer, ich]);
+  if (neu === imBecken) return;
+  const vorher = new Set([...$('#dabei').children].map((e) => +e.dataset.i));
+  imBecken = neu;
+  const hinten = wer.length > 4 ? wer.filter((_, n) => n % 2) : [], vorn = wer.filter((i) => !hinten.includes(i));
+  const breit = (i) => wer.indexOf(i) - (wer.length - 1) / 2;
+  const reihe = (l, y) => l.map((i, n) => `<div class="stab${vorher.has(i) ? '' : ' neu'}" data-i="${i}" style="--xb:${breit(i)};--x:${n - (l.length - 1) / 2 + (y ? 0.25 : hinten.length ? -0.25 : 0)};--y:${y};--t:${2.6 + ((i * 7) % 5) * 0.35}s;--nr:${n}"><div class="heb"><div class="taste t${i}">${kappe(i, `<b>${NAMEN[i]}</b>${i === ich ? '<small>du</small>' : ''}`)}</div><i class="stange"></i></div></div>`).join('');
+  $('#dabei').innerHTML = reihe(hinten, 1) + reihe(vorn, 0);
+}
+$('#dabei').onclick = (e) => {
+  const t = e.target.closest('.taste'); if (!t) return;
+  const art = Math.random() < 0.5 ? 'gut' : 'schlecht';
+  t.classList.remove('gut', 'schlecht'); void t.offsetWidth; t.classList.add(art);
+  if (wahl.ton) { Ton.wecke(); Ton.stimme(+e.target.closest('.stab').dataset.i); }
+  setTimeout(() => t.classList.remove(art), 1100);
+};
 NAMEN.slice(0, 4).forEach((n, i) => {
   const b = document.createElement('button');
-  b.className = `taste t${i}`; b.textContent = n;
+  b.className = `taste t${i}`; b.innerHTML = kappe(i, `<b>${n}</b>`);
   b.onclick = () => { wahl.leute = i < 2 ? 2 : wahl.leute > i ? i : i + 1; zeigeMenue(); };
   werBox.append(b);
 });
@@ -129,7 +154,7 @@ $('#ton').onchange = (e) => { wahl.ton = e.target.checked; merke(); };
 SPIELE.forEach((s) => {
   const b = document.createElement('button');
   b.className = 'wahl'; b.dataset.id = s.id; b.title = `Drücken, wenn ${s.regel}`;
-  b.innerHTML = `<canvas width="300" height="200"></canvas><span>${s.name}</span>`;
+  b.innerHTML = `<canvas width="450" height="300"></canvas><span>${s.name}</span>`;
   b.onclick = () => { wahl.spiele = wahl.spiele.includes(s.id) ? wahl.spiele.filter((x) => x !== s.id) : [...wahl.spiele, s.id]; zeigeMenue(); };
   liste.append(b);
 });
@@ -178,14 +203,16 @@ function zeigeMenue() {
   $('#am-tisch').hidden = online;
   $('#start').hidden = online && (!raum || gast);
   $('.auswahl').hidden = online && (!raum || gast);
+  fuelleBecken(raum ? dabei : [0, 1, 2, 3, 4, 5, 6, 7], raum ? raum.ich : -1);
+  $('#menue').classList.toggle('drin', !!raum);
+  $('#menue').classList.toggle('voll', !!raum && dabei.length > 4);
   if (raum) {
     $('.einladung').classList.toggle('gast', gast);
-    $('#raum-text').textContent = gast ? 'Du bist im Raum' : 'Bild scannen oder Code eingeben';
+    $('#raum-text').textContent = gast ? `Du bist ${NAMEN[raum.ich]}, im Raum` : 'Bild scannen oder Code eingeben';
     $('#raum-code').textContent = raum.code;
     $('#qr').hidden = $('#teilen').hidden = gast;
-    $('#dabei').innerHTML = dabei.map((i) => `<div class="taste t${i}">${NAMEN[i]}${i === raum.ich ? '<small>du</small>' : ''}</div>`).join('');
     $('#warte').textContent = gast ? (laeuftSchon ? 'Die Partie läuft schon. Bei der nächsten Runde bist du dabei.' : `${NAMEN[0]} startet das Spiel.`)
-      : dabei.length < 2 ? 'Noch ist niemand da.' : '';
+      : dabei.length < 2 ? 'Noch planscht hier niemand außer dir.' : '';
     $('#verlassen').textContent = gast ? 'Raum verlassen' : 'Raum schließen';
     maleQr();
   }
@@ -287,13 +314,13 @@ function druecke(wer) {
 
 // ---------- Anzeige ----------
 function baueSeite(el, wer, art) {
-  el.innerHTML = `<div class="glas"><canvas></canvas><div class="intro"><small></small><strong></strong></div></div>
+  el.innerHTML = `<div class="glas"><canvas></canvas><div class="intro"><canvas width="450" height="300"></canvas><strong></strong><small></small></div></div>
     <p class="satz"></p><div class="tasten"></div><div class="zonen"></div>`;
   wer.forEach((i, n) => {
     const t = document.createElement('div');
     t.className = `taste t${i}`; t.dataset.wer = i;
     const k = art === 'solo' ? NAMEN[i] : art === 'tisch' ? BUCHSTABEN[wahl.leute][n].toUpperCase() : '';
-    t.innerHTML = `<span class="kuerzel">${k}</span><span class="punkte">0</span>`;
+    t.innerHTML = kappe(i, `${k ? `<span class="kuerzel">${k}</span>` : ''}<span class="punkte">0</span>`);
     $('.tasten', el).append(t);
     const z = document.createElement('button');
     z.setAttribute('aria-label', `${NAMEN[i]} drückt`);
@@ -301,7 +328,7 @@ function baueSeite(el, wer, art) {
     z.addEventListener('click', (e) => { if (e.detail === 0) druecke(i); });
     $('.zonen', el).append(z);
   });
-  return { el, cv: $('canvas', el), satz: $('.satz', el), intro: $('.intro', el) };
+  return { el, cv: $('.glas > canvas', el), satz: $('.satz', el), intro: $('.intro', el) };
 }
 function oeffneFeld() {
   const tisch = !raum && matchMedia('(pointer: fine)').matches, art = raum ? 'solo' : tisch ? 'tisch' : 'handy';
@@ -324,9 +351,12 @@ function schliesseFeld() {
   if (pausiert.open) pausiert.close();
   if (!feld.hidden) { feld.hidden = true; $('#menue').hidden = false; scrollTo(0, 0); }
 }
-const satz = (html) => seiten.forEach((s) => { s.satz.innerHTML = `<span>${html}</span>`; });
-function vorhang(klein, gross) {
-  seiten.forEach((s) => { s.intro.hidden = !gross; $('small', s.intro).textContent = klein; $('strong', s.intro).textContent = gross; });
+const satz = (html, wer = -1) => seiten.forEach((s) => { s.satz.innerHTML = `<span>${html}</span>`; s.satz.className = `satz${wer >= 0 ? ` t${wer}` : ''}`; });
+function vorhang(klein, gross, id) {
+  seiten.forEach((s) => {
+    const b = $('canvas', s.intro); b.hidden = !id;
+    if (id) b.getContext('2d').drawImage($(`[data-id=${id}] canvas`), 0, 0);
+    s.intro.hidden = !gross; $('small', s.intro).textContent = klein; $('strong', s.intro).textContent = gross; });
 }
 
 function anwenden(l) {
@@ -346,7 +376,7 @@ function anwenden(l) {
   partie.spiel = spiel;
   $('.stand').textContent = `Spiel ${partie.nr + 1} von ${partie.spiele.length}`;
   if (partie.phase === 'intro') {
-    vorhang(spiel.name, `${regel}.`); satz('Gleich geht es los');
+    vorhang(SPRUCH[spiel.id], `${regel}!`, spiel.id); satz(`<b>${spiel.name}</b>`);
     $('#ansage').textContent = `${spiel.name}. ${regel}.`;
   } else if (partie.phase === 'halt') {
     vorhang('Pause', `${NAMEN[0]} hat das Spiel angehalten.`); satz('Gleich geht es weiter');
@@ -366,15 +396,14 @@ function zeigeErgebnis(spiel) {
     partie.runde.bei(t);
     const b = partie.runde.bilder.filter((x) => x.an && x.bis <= t).pop() || partie.runde.bei(t);
     partie.standbild = { bild: b, ms: b.dauer };
-    return satz('Niemand hat gedrückt, kein Punkt.');
+    return satz(`<b>${spruch(-1, false, partie.saat)}</b>`);
   }
   const u = partie.runde.urteil(t), ich = raum && wer === raum.ich;
   partie.standbild = { bild: u.bild, ms: u.ms };
   $(`.taste[data-wer="${wer}"]`, feld)?.classList.add(richtig ? 'gut' : 'schlecht');
-  if (wahl.ton) { if (richtig) Ton.richtig(); else Ton.falsch(!raum || ich); }
+  if (wahl.ton) { if (richtig) Ton.richtig(wer); else Ton.falsch(!raum || ich); }
   const grund = spiel.grund?.(u.bild, u.ms);
-  const name = ich ? (richtig ? 'Du warst zuerst da' : 'Du hast falsch gedrückt') : `${NAMEN[wer]} ${richtig ? 'war zuerst da' : 'hat falsch gedrückt'}`;
-  satz(`<b>${name}.</b>${grund ? ` ${grund}.` : ''}`);
+  satz(`<b>${spruch(wer, richtig, partie.saat)}</b>${grund ? ` ${grund}.` : ''}`, wer);
 }
 function zeigeLampen() {
   $('.lampen').innerHTML = partie.phase === 'schluss' ? '' : Array.from({ length: RUNDEN }, (_, i) => {
@@ -394,12 +423,17 @@ function zeigeSchluss() {
   $('.stand').textContent = 'Endstand'; vorhang('', '');
   const rang = partie.punkte.map((p, i) => ({ p, i })).filter((r) => r.p != null).sort((a, b) => b.p - a.p);
   const vorn = rang.filter((r) => r.p === rang[0].p), beste = vorn.map((r) => NAMEN[r.i]);
-  const titel = raum && beste.length === 1 && vorn[0].i === raum.ich ? 'Du gewinnst' : beste.length === 1 ? `${beste[0]} gewinnt` : beste.length === rang.length ? 'Unentschieden' : `${beste.slice(0, -1).join(', ')} und ${beste.at(-1)} gewinnen`;
+  const titel = beste.length === rang.length && rang.length > 1 ? 'Unentschieden!' : beste.length === 1 ? `${beste[0]} räumt ab!` : `${beste.slice(0, -1).join(', ')} und ${beste.at(-1)} räumen ab!`;
+  const min = rang.at(-1).p, spanne = Math.max(1, rang[0].p - min);
   $('#ansage').textContent = titel;
   seiten.forEach(({ el }) => {
     const d = document.createElement('div');
     d.className = `schluss${rang.length > 4 ? ' viele' : ''}`;
-    d.innerHTML = `<h2>${titel}</h2><ol>${rang.map((r) => `<li class="t${r.i}"><i></i>${NAMEN[r.i]}${raum?.ich === r.i ? ' (du)' : ''}<b>${minus(r.p)}</b></li>`).join('')}</ol>`;
+    // Treppchen: Die Höhe der Säule zeigt die Punkte, Reihenfolge wie die Plätze
+    d.innerHTML = `<h2>${titel}</h2><ol>${[...rang].sort((x, y) => x.i - y.i).map((r, n) => {
+      const vornDran = r.p === rang[0].p, hinten = r.p === min && !vornDran;
+      return `<li class="t${r.i}${vornDran ? ' sieger' : ''}" style="--h:${((r.p - min) / spanne).toFixed(2)};--nr:${n}"><div class="taste t${r.i}${vornDran ? ' gut' : hinten ? ' schlecht' : ''}">${kappe(r.i)}</div><div class="saeule"><b>${minus(r.p)}</b></div><span>${NAMEN[r.i]}${raum?.ich === r.i ? ' (du)' : ''}</span></li>`;
+    }).join('')}</ol>`;
     const unten = document.createElement('div');
     if (chef()) {
       unten.innerHTML = '<button class="los" disabled>Noch mal</button><button class="leise" disabled>Zum Menü</button>';
@@ -418,7 +452,7 @@ function takt(jetzt) {
   requestAnimationFrame(takt);
   // Im Raum läuft die Uhr auch weiter, wenn ein Handy kurz stockt
   const dt = Math.max(0, raum ? jetzt - letzterTakt : Math.min(100, jetzt - letzterTakt)); letzterTakt = jetzt;
-  if (partie.halt || partie.phase === 'schluss' || partie.phase === 'halt') return;
+  if (partie.halt || partie.phase === 'schluss') return;
   partie.uhr += dt;
   if (partie.phase === 'laeuft') {
     if (raum && !partie.geantwortet && partie.grenze != null && partie.uhr >= partie.grenze) {
@@ -434,8 +468,11 @@ function takt(jetzt) {
     const fertig = partie.phase === 'zeigen';
     const bild = fertig ? partie.standbild.bild : partie.runde.bei(partie.uhr);
     const ms = fertig ? partie.standbild.ms : partie.uhr - bild.start;
-    seiten.forEach((s) => { passeAn(s.cv); male(s.cv, partie.spiel, bild, ms, fertig); });
-  }
+    seiten.forEach((s) => {
+      passeAn(s.cv); male(s.cv, partie.spiel, bild, ms, fertig);
+      if (fertig && partie.erg.wer >= 0) effekt(s.cv.getContext('2d'), s.cv.width, s.cv.height, partie.uhr, FIGUREN[partie.erg.wer].farbe, partie.erg.richtig);
+    });
+  } else seiten.forEach((s) => { passeAn(s.cv); if (s.cv.width && s.cv.height) grund(s.cv.getContext('2d'), s.cv.width, s.cv.height); });
 }
 function beende() {
   if (!raum) { schliesseFeld(); return zeigeMenue(); }
@@ -451,7 +488,7 @@ function pause() {
   if (partie.phase === 'schluss') return beende();
   const gast = !chef();
   $('h2', pausiert).textContent = gast ? 'Das Spiel läuft weiter' : 'Pause';
-  $('p', pausiert).textContent = gast ? 'Nur Rot kann für alle anhalten.' : raum ? 'Alle anderen warten auf dich.' : '';
+  $('p', pausiert).textContent = gast ? `Nur ${NAMEN[0]} kann für alle anhalten.` : raum ? 'Alle anderen warten auf dich.' : '';
   $('#abbruch').textContent = gast ? 'Raum verlassen' : 'Spiel beenden';
   if (!raum) partie.halt = true;
   else if (raum.leitet) { partie.vorher = partie.phase; setze({ phase: 'halt' }); }
@@ -482,5 +519,5 @@ const mitCode = () => { const c = Netz.alsCode(location.hash.slice(1)); if (c &&
 zeigeMenue();
 mitCode();
 addEventListener('hashchange', mitCode);
-document.fonts.load('700 20px B612').finally(maleVorschau);
+Promise.all([document.fonts.load('400 20px "Bagel Fat One"'), document.fonts.load('700 20px B612')]).finally(maleVorschau);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

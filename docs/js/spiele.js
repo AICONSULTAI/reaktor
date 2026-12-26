@@ -76,7 +76,7 @@ export const SPIELE = [
         return { wort, farbe, key: wort + farbe };
       });
     },
-    male: (g, b) => Z.text(g, b.wort, 75, 50, 38, Z.TINTE[b.farbe]),
+    male: (g, b) => Z.aufkleber(g, b.wort, 75, 49, 44, Z.TINTE[b.farbe]),
   },
   {
     id: 'smiley', name: 'Trauriger Smiley', regel: 'ein trauriger Smiley dabei ist',
@@ -169,11 +169,7 @@ export const SPIELE = [
         return { land: l[0], stadt: an ? l[1] : falsch, haupt: l[1], key: l[0] };
       }, [0, 4]);
     },
-    male(g, b) {
-      Z.text(g, b.stadt, 75, 36, 24);
-      g.fillStyle = Z.LINIE; g.fillRect(60, 53, 30, 0.8);
-      Z.text(g, b.land, 75, 71, 17, '#B9CDBF');
-    },
+    male: (g, b) => Z.schild(g, b.stadt, b.land),
     grund: (b) => `Hauptstadt von ${{ Schweiz: 'der Schweiz', Slowakei: 'der Slowakei', Türkei: 'der Türkei', Ukraine: 'der Ukraine', Mongolei: 'der Mongolei', Niederlande: 'den Niederlanden', Philippinen: 'den Philippinen', USA: 'den USA', Irak: 'dem Irak', Iran: 'dem Iran', Senegal: 'dem Senegal' }[b.land] || b.land} ist ${b.haupt}`,
   },
   {
@@ -190,7 +186,7 @@ export const SPIELE = [
         return { a, b, op, e, zeigt, key: `${a}${op}${b}` };
       }, [0, 4]);
     },
-    male: (g, b) => Z.text(g, `${b.a} ${b.op} ${b.b} = ${b.zeigt}`, 75, 50, 26),
+    male: (g, b) => Z.kappen(g, [b.a, b.op, b.b, '=', b.zeigt].map(String)),
     grund: (b) => `${b.a} ${b.op} ${b.b} = ${b.e}`,
   },
   {
@@ -205,7 +201,7 @@ export const SPIELE = [
         return { n, key: n };
       });
     },
-    male: (g, b) => Z.text(g, String(b.n), 75, 50, 54),
+    male: (g, b, ms) => Z.atom(g, String(b.n), ms),
     grund: (b) => b.an ? `${b.n} ist eine Primzahl` : b.n === 1 ? '1 ist keine Primzahl' : `${b.n} = ${teiler(b.n)} × ${b.n / teiler(b.n)}`,
   },
   {
@@ -216,10 +212,7 @@ export const SPIELE = [
       for (let n = start; n > 0; n--) yield { n, an: false, dauer: takt, zeigt: n >= sichtbarBis, offen: n * takt };
       yield { n: 0, an: true, dauer: 6000, zeigt: s === 0, ende: true };
     },
-    male(g, b, ms, fertig) {
-      if (b.zeigt || fertig) Z.text(g, String(b.n), 75, 50, 70);
-      else [55, 75, 95].forEach((x) => Z.kreis(g, x, 50, 3.4, Z.LINIE));
-    },
+    male: (g, b, ms, fertig) => Z.roehre(g, b.zeigt || fertig ? String(b.n) : null),
     grund: (b, ms) => {
       const s = (Math.abs(b.an ? ms : b.offen - ms) / 1000).toFixed(2).replace('.', ',');
       return b.an ? `${s} Sekunden nach null` : `${s} Sekunden zu früh`;
@@ -240,22 +233,7 @@ export const SPIELE = [
         }
       }
     },
-    male(g, b, ms, fertig) {
-      const z = 29, x0 = 75 - z * 1.5, y0 = 50 - z * 1.5;
-      g.strokeStyle = Z.LINIE; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath();
-      for (const i of [1, 2]) { g.moveTo(x0 + i * z, y0); g.lineTo(x0 + i * z, y0 + 3 * z); g.moveTo(x0, y0 + i * z); g.lineTo(x0 + 3 * z, y0 + i * z); }
-      g.stroke(); g.lineWidth = 4;
-      const m = (i) => [x0 + (i % 3 + 0.5) * z, y0 + (Math.floor(i / 3) + 0.5) * z];
-      b.feld.forEach((f, i) => {
-        if (!f) return;
-        const [x, y] = m(i), q = 8.5;
-        g.strokeStyle = f === 'X' ? '#FF9430' : '#4CD0D8'; g.beginPath();
-        if (f === 'X') { g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); } else g.arc(x, y, q + 0.6, 0, 7);
-        g.stroke();
-      });
-      const d = fertig && dreier(b.feld);
-      if (d) { g.strokeStyle = Z.KREIDE; g.lineWidth = 2; g.beginPath(); g.moveTo(...m(d[0])); g.lineTo(...m(d[2])); g.stroke(); }
-    },
+    male: (g, b, ms, fertig) => Z.brett(g, b.feld, b.neu, ms, fertig && dreier(b.feld)),
   },
   {
     id: 'maus', name: 'Maus und Käse', regel: 'die Maus zum Käse kommt',
@@ -270,7 +248,7 @@ export const SPIELE = [
     },
     male(g, b, ms, fertig) {
       Z.labyrinth(g, b.lab);
-      if (fertig && b.weg) Z.wegLinie(g, b.lab, b.weg, '#FF9430');
+      if (fertig && b.weg) Z.wegLinie(g, b.lab, b.weg, '#FFD02E');
       const { z, mitte } = Z.labMass(b.lab);
       Z.maus(g, ...mitte(b.a), z * 0.34); Z.kaese(g, ...mitte(b.z), z * 0.32);
     },
@@ -303,7 +281,7 @@ export const SPIELE = [
     },
     male(g, b, ms, fertig) {
       Z.labyrinth(g, b.lab, ms < 250 ? b.neu : null);
-      if (fertig && b.weg) Z.wegLinie(g, b.lab, b.weg, '#FF9430');
+      if (fertig && b.weg) Z.wegLinie(g, b.lab, b.weg, '#FFD02E');
       const { z, mitte } = Z.labMass(b.lab);
       Z.maus(g, ...mitte(b.a), z * 0.34); Z.kaese(g, ...mitte(b.z), z * 0.32);
     },
@@ -312,7 +290,7 @@ export const SPIELE = [
     id: 'punkt', name: 'Blauer Punkt', regel: 'der blaue Punkt im Ziel ist',
     *ablauf(s) {
       const takt = [420, 350, 290, 230][s];
-      const farben = ['#4C9BFF', '#FF5A4D', '#FFD338', '#3FCB74', '#C07BFF'].slice(0, [2, 3, 4, 5][s]);
+      const farben = ['#4AA0FF', '#FF5140', '#FFD02E', '#3DD477', '#C27DFF'].slice(0, [2, 3, 4, 5][s]);
       for (;;) {
         const lab = new Labyrinth(...[[5, 3], [6, 4], [7, 5], [8, 5]][s]);
         const ziel = lab.n - 1 - zahl(0, lab.rows - 1) * lab.cols;
@@ -336,12 +314,11 @@ export const SPIELE = [
     },
     male(g, b, ms) {
       const { z, mitte } = Z.labMass(b.lab), [zx, zy] = mitte(b.ziel);
-      g.fillStyle = '#3A5148'; g.fillRect(zx - z / 2, zy - z / 2, z, z);
-      Z.labyrinth(g, b.lab);
+      Z.labyrinth(g, b.lab); Z.ziel(g, zx, zy, z);
       const t = Math.min(1, ms / b.dauer);
       for (let i = b.farben.length - 1; i >= 0; i--) {
         const [ax, ay] = mitte(b.von[i]), [bx, by] = mitte(b.nach[i]);
-        Z.kreis(g, ax + (bx - ax) * t, ay + (by - ay) * t, z * 0.25, b.farben[i]);
+        Z.kugel(g, ax + (bx - ax) * t, ay + (by - ay) * t, z * 0.25, b.farben[i]);
       }
     },
   },
