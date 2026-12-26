@@ -1,9 +1,9 @@
 // Prüft unabhängig vom Spielcode, dass "an" wirklich genau dann gesetzt ist, wenn die Regel erfüllt ist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SPIELE, Runde } from '../js/spiele.js';
-import { LAENDER } from '../js/hauptstaedte.js';
-import { TINTE } from '../js/zeichnen.js';
+import { SPIELE, Runde } from '../docs/js/spiele.js';
+import { LAENDER } from '../docs/js/hauptstaedte.js';
+import { TINTE } from '../docs/js/zeichnen.js';
 
 const zaehle = (l) => Object.values(l.reduce((m, x) => ({ ...m, [x]: (m[x] || 0) + 1 }), {}));
 const arten = (b) => b.formen.map((f) => f.art);
@@ -72,4 +72,16 @@ test('Nachsicht beim Bildwechsel', () => {
   assert.equal(r.urteil(501).richtig, true);
   assert.equal(r.urteil(1100).richtig, true);
   assert.equal(r.urteil(1200).richtig, false);
+});
+
+test('Gleiche Saat ergibt auf jedem Gerät dieselbe Runde', () => {
+  for (const spiel of SPIELE) for (let stufe = 0; stufe < 4; stufe++) {
+    const a = new Runde(spiel, stufe, 4711 + stufe), b = new Runde(spiel, stufe, 4711 + stufe), c = new Runde(spiel, stufe, 99);
+    a.bei(30000);
+    // Gerät b fragt in kleinen Schritten ab, dazwischen läuft anderer Zufall
+    for (let t = 0; t <= 30000; t += 170) { b.bei(t); Math.random(); c.bei(t); }
+    const n = Math.min(a.bilder.length, b.bilder.length);
+    assert.equal(JSON.stringify(a.bilder.slice(0, n)), JSON.stringify(b.bilder.slice(0, n)));
+    assert.ok(n >= 3);
+  }
 });

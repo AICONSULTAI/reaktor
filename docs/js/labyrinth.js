@@ -1,5 +1,6 @@
 // Rechteckiges Labyrinth. offen.r[c]: Durchgang von Zelle c nach rechts, offen.d[c]: nach unten.
-const zufall = (n) => Math.floor(Math.random() * n);
+import { zufall } from './zufall.js';
+const wuerfel = (n) => Math.floor(zufall() * n);
 
 export class Labyrinth {
   constructor(cols, rows) {
@@ -12,7 +13,7 @@ export class Labyrinth {
       const c = stapel[stapel.length - 1];
       const frei = this.nachbarn(c).filter((x) => !besucht.has(x));
       if (!frei.length) { stapel.pop(); continue; }
-      const x = frei[zufall(frei.length)];
+      const x = frei[wuerfel(frei.length)];
       this.setze(c, x, true);
       besucht.add(x); stapel.push(x);
     }

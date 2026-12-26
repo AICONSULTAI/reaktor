@@ -5,9 +5,10 @@
 import { LAENDER } from './hauptstaedte.js';
 import { Labyrinth } from './labyrinth.js';
 import * as Z from './zeichnen.js';
+import { zufall, ausSaat, mit, neueSaat } from './zufall.js';
 
-const zahl = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const aus = (liste) => liste[Math.floor(Math.random() * liste.length)];
+const zahl = (a, b) => a + Math.floor(zufall() * (b - a + 1));
+const aus = (liste) => liste[Math.floor(zufall() * liste.length)];
 export const misch = (liste) => {
   const l = [...liste];
   for (let i = l.length - 1; i > 0; i--) { const j = zahl(0, i); [l[i], l[j]] = [l[j], l[i]]; }
@@ -34,8 +35,8 @@ function plaetze(n) {
   const [c, r] = n <= 3 ? [3, 1] : n <= 6 ? [3, 2] : n <= 8 ? [4, 2] : n <= 12 ? [4, 3] : n <= 15 ? [5, 3] : [6, 4];
   const w = 140 / c, h = 96 / r, gr = Math.min(w, h) * 0.38;
   return misch(Array.from({ length: c * r }, (_, i) => i)).slice(0, n).map((i) => ({
-    x: 5 + (i % c + 0.5) * w + (Math.random() - 0.5) * (w - gr * 2.3),
-    y: 2 + (Math.floor(i / c) + 0.5) * h + (Math.random() - 0.5) * (h - gr * 2.3),
+    x: 5 + (i % c + 0.5) * w + (zufall() - 0.5) * (w - gr * 2.3),
+    y: 2 + (Math.floor(i / c) + 0.5) * h + (zufall() - 0.5) * (h - gr * 2.3),
     r: gr,
   }));
 }
@@ -44,7 +45,7 @@ function formenBild(arten, stufe) {
     formen: plaetze(arten.length).map((p, i) => ({
       ...p, art: arten[i],
       farbe: stufe === 0 ? FARBEN[Z.FORMEN.indexOf(arten[i]) % FARBEN.length] : aus(FARBEN),
-      dreh: stufe >= 2 ? (Math.random() - 0.5) * 1.2 : 0,
+      dreh: stufe >= 2 ? (zufall() - 0.5) * 1.2 : 0,
     })),
   };
 }
@@ -82,7 +83,7 @@ export const SPIELE = [
     *ablauf(s) {
       yield* folge([2000, 1800, 1600, 1300][s], (an) => {
         const p = plaetze([6, 12, 15, 24][s]);
-        const g = p.map((q) => ({ ...q, mund: s >= 2 && Math.random() < 0.3 ? 'gerade' : 'froh' }));
+        const g = p.map((q) => ({ ...q, mund: s >= 2 && zufall() < 0.3 ? 'gerade' : 'froh' }));
         if (an) aus(g).mund = 'traurig';
         return { g };
       }, [0, 4]);
@@ -164,7 +165,7 @@ export const SPIELE = [
       const pool = LAENDER.slice(0, [24, 44, 99, 99][s]);
       yield* folge([2600, 2200, 1900, 1600][s], (an) => {
         const l = aus(pool);
-        const falsch = Math.random() < [0.15, 0.4, 0.6, 0.75][s] ? l[2] : aus(pool.filter((x) => x !== l))[1];
+        const falsch = zufall() < [0.15, 0.4, 0.6, 0.75][s] ? l[2] : aus(pool.filter((x) => x !== l))[1];
         return { land: l[0], stadt: an ? l[1] : falsch, haupt: l[1], key: l[0] };
       }, [0, 4]);
     },
@@ -200,7 +201,7 @@ export const SPIELE = [
       const prim = alle.filter(istPrim), rest = alle.filter((n) => !istPrim(n));
       const knifflig = rest.filter((n) => n % 2 && n % 5);
       yield* folge([1700, 1500, 1300, 1200][s], (an) => {
-        const n = aus(an ? prim : Math.random() < [0, 0.4, 0.6, 0.85][s] ? knifflig : rest);
+        const n = aus(an ? prim : zufall() < [0, 0.4, 0.6, 0.85][s] ? knifflig : rest);
         return { n, key: n };
       });
     },
@@ -288,7 +289,7 @@ export const SPIELE = [
       for (;;) {
         for (let schritt = 0, mind = zahl(1, 5), weg = null; !weg; schritt++) {
           let k;
-          if (schritt >= mind && Math.random() < 0.6) { k = aus(lab.billigster(a, z).waende); lab.setze(...k, true); }
+          if (schritt >= mind && zufall() < 0.6) { k = aus(lab.billigster(a, z).waende); lab.setze(...k, true); }
           else {
             k = aus(kanten); lab.setze(...k, !lab.offen(...k));
             if (schritt < mind && lab.weg(a, z)) lab.setze(...k, !lab.offen(...k));
@@ -323,7 +324,7 @@ export const SPIELE = [
           for (const q of p) {
             const nb = lab.nachbarn(q.c).filter((x) => lab.offen(q.c, x));
             const vor = nb.filter((x) => x !== q.alt);
-            const c = q.c !== ziel && Math.random() < 0.55 ? lab.weg(q.c, ziel)[1] : aus(vor.length ? vor : nb);
+            const c = q.c !== ziel && zufall() < 0.55 ? lab.weg(q.c, ziel)[1] : aus(vor.length ? vor : nb);
             q.alt = q.c; q.c = c;
           }
           yield { lab, ziel, farben, von, nach: p.map((q) => q.c), an: false, dauer: takt };
@@ -351,12 +352,13 @@ export function dreier(f) { return REIHEN.find(([a, b, c]) => f[a] && f[a] === f
 
 // Macht aus einem Ablauf eine Zeitleiste, die man zu jedem Zeitpunkt abfragen kann.
 export class Runde {
-  constructor(spiel, stufe) {
+  constructor(spiel, stufe, saat = neueSaat()) {
+    this.zufall = ausSaat(saat);
     this.spiel = spiel; this.quelle = spiel.ablauf(stufe); this.bilder = []; this.ende = 0; this.zuEnde = false;
   }
   bei(t) {
     while (t >= this.ende && !this.zuEnde) {
-      const { value, done } = this.quelle.next();
+      const { value, done } = mit(this.zufall, () => this.quelle.next());
       if (done) { this.zuEnde = true; break; }
       this.bilder.push({ ...value, start: this.ende, bis: this.ende + value.dauer });
       this.ende += value.dauer;

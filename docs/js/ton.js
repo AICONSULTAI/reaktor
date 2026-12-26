@@ -11,5 +11,5 @@ function piep(f, ab, dauer, art, laut) {
   o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dauer);
 }
 export const richtig = () => { piep(660, 0, 0.12, 'triangle', 0.3); piep(990, 0.09, 0.22, 'triangle', 0.3); };
-export const falsch = () => { piep(140, 0, 0.3, 'sawtooth', 0.16); if (navigator.vibrate) navigator.vibrate(120); };
+export const falsch = (ruetteln = true) => { piep(140, 0, 0.3, 'sawtooth', 0.16); if (ruetteln && navigator.vibrate) navigator.vibrate(120); };
 export const ende = () => [523, 659, 784, 1047].forEach((f, i) => piep(f, i * 0.12, 0.3, 'triangle', 0.25));

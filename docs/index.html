@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Reaktor</title>
+<meta name="claude:search" content="Reaktor ist ein Reaktionsspiel für zwei bis acht Leute, jeder am eigenen Handy per Raumcode oder bis zu vier an einem Gerät. 16 Minispiele zeigen Bilder, und wer im richtigen Moment zuerst auf seine farbige Taste drückt, bekommt den Punkt. Nachbau des Spielprinzips von 2 Player Reactor, 2 Spieler Reaktor.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#A9C0B0">
+<meta name="description" content="Reaktionsspiel für zwei bis acht Leute. Jeder am eigenen Handy oder alle an einem Gerät. Wer im richtigen Moment zuerst drückt, bekommt den Punkt.">
+<meta property="og:title" content="Reaktor">
+<meta property="og:description" content="Zwei bis acht Leute, jeder am eigenen Handy. Wer im richtigen Moment zuerst drückt, bekommt den Punkt.">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="menue">
+  <section class="pult">
+    <h1>Reaktor</h1>
+    <p class="regel">Alle sehen dasselbe Bild. Wer im richtigen Moment zuerst drückt, bekommt einen Punkt. Wer falsch drückt, verliert einen.</p>
+
+    <fieldset class="modus schalter">
+      <legend>Womit spielt ihr?</legend>
+      <label><input type="radio" name="modus" value="raum"><span>Jeder mit eigenem Handy</span></label>
+      <label><input type="radio" name="modus" value="tisch"><span>Alle an einem Gerät</span></label>
+    </fieldset>
+
+    <div id="ohne-raum">
+      <button id="oeffnen" class="los">Raum öffnen</button>
+      <form id="beitritt">
+        <label for="code">Oder einem Raum beitreten</label>
+        <div><input id="code" placeholder="Code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="los">Mitspielen</button></div>
+      </form>
+    </div>
+    <div id="im-raum">
+      <div class="einladung">
+        <div><p id="raum-text"></p><strong id="raum-code"></strong><button id="teilen" class="leise">Link teilen</button></div>
+        <canvas id="qr" role="img" aria-label="QR-Code zum Beitreten"></canvas>
+      </div>
+      <div id="dabei"></div>
+      <p id="warte"></p>
+      <button id="verlassen" class="leise">Raum verlassen</button>
+    </div>
+    <p id="meldung" role="status"></p>
+
+    <div id="am-tisch">
+      <h2 id="l-wer">Wer spielt mit?</h2>
+      <div class="wer" role="group" aria-labelledby="l-wer"></div>
+      <p class="neben"><span class="handy">Legt das Gerät zwischen euch.</span><span class="tastatur">Jeder bekommt eine Taste auf der Tastatur.</span></p>
+    </div>
+
+    <div id="start">
+    <fieldset class="stufe schalter">
+      <legend>Wie schwer?</legend>
+      <label><input type="radio" name="stufe" value="0"><span>Leicht</span></label>
+      <label><input type="radio" name="stufe" value="1"><span>Mittel</span></label>
+      <label><input type="radio" name="stufe" value="2"><span>Schwer</span></label>
+      <label><input type="radio" name="stufe" value="3"><span>Irre</span></label>
+    </fieldset>
+
+    <button id="schnell" class="los">Schnelles Spiel</button>
+    <p class="neben">6 zufällige Minispiele mit je 5 Runden</p>
+    </div>
+    <label class="ton"><input type="checkbox" id="ton"> Ton und Vibration</label>
+  </section>
+
+  <section class="auswahl">
+    <div class="kopf">
+      <h2>Oder selbst aussuchen</h2>
+      <button id="alle" class="leise">Alle abwählen</button>
+    </div>
+    <div class="liste"></div>
+    <div class="fuss"><button id="eigenes" class="los zwei"></button></div>
+  </section>
+</main>
+
+<div id="spiel" hidden>
+  <div class="seite oben"></div>
+  <div class="steg">
+    <span class="stand"></span>
+    <span class="lampen" aria-hidden="true"></span>
+    <button id="pause" aria-label="Pause"><i></i><i></i></button>
+  </div>
+  <div class="chips"></div>
+  <div class="seite unten"></div>
+</div>
+
+<dialog id="pausiert">
+  <h2>Pause</h2>
+  <p></p>
+  <button id="weiter" class="los">Weiter spielen</button>
+  <button id="abbruch" class="leise">Spiel beenden</button>
+</dialog>
+<p id="ansage" class="unsichtbar" aria-live="polite"></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
