@@ -92,7 +92,7 @@ export async function oeffne({ nachricht, wechsel }) {
 // ende(grund): 'fehlt', 'voll', 'alt', 'zu' (Raum geschlossen), 'weg' (Verbindung verloren), 'netz'
 export async function tritt(c, { nachricht, ende, status }) {
   await hole();
-  let peer = null, v = null, aus = false, drin = false, zuletzt = Date.now(), verloren = 0;
+  let peer = null, v = null, aus = false, drin = false, zuletzt = Date.now(), verloren = 0, versuche = 0;
   const raum = {
     leitet: false, ich: -1, code: c,
     sende(m) { if (v?.open) try { v.send(m); } catch { /* wird gleich neu verbunden */ } },
@@ -106,6 +106,7 @@ export async function tritt(c, { nachricht, ende, status }) {
     zuletzt = Date.now();
     p.on('open', () => {
       if (p !== peer || aus) return;
+      if (!drin) zuletzt = Date.now() + 7000; // Server ist da, der direkte Weg darf länger dauern
       const w = (v = p.connect(VORSATZ + c, { reliable: true, serialization: 'json' }));
       w.on('open', () => w.send({ k: 'hallo', kennung: kennung(), fassung: FASSUNG }));
       w.on('data', (m) => {
@@ -125,8 +126,9 @@ export async function tritt(c, { nachricht, ende, status }) {
     });
   };
   const takt = setInterval(() => {
-    if (document.hidden || Date.now() - zuletzt < (drin ? STILLE : 15000)) return;
-    if (!drin) return schluss('netz');
+    if (document.hidden || Date.now() - zuletzt < (drin ? STILLE : 5000)) return;
+    // Beim Beitreten hängt der Vermittlungsserver manchmal: bis zu dreimal neu anklopfen
+    if (!drin) { if (++versuche > 3) return schluss('netz'); return verbinde(); }
     verloren ||= Date.now();
     if (Date.now() - verloren > 180000) return schluss('weg');
     status('sucht'); verbinde();
