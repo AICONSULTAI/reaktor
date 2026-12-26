@@ -1,4 +1,4 @@
-# Reaktor
+# Kernschmackes
 
 **[Spielen](https://aiconsultai.github.io/reaktor/)**
 

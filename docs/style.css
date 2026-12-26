@@ -57,10 +57,12 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 @keyframes schaukeln { 0%, 100% { transform: rotate(-6deg); } 50% { transform: translate(-10px, 4px) rotate(7deg); } }
 @keyframes huepfen { 40% { transform: translateY(-30px) rotate(-22deg); } }
 h1 {
-  position: absolute; z-index: 2; left: 0; right: 0; top: 76px; text-align: center;
-  font: 400 clamp(4.6rem, 22vw, 9rem)/1 var(--dick); letter-spacing: -.02em; color: #fff;
-  text-shadow: 0 2px 0 #BFEFFF, 0 4px 0 #7FD9FF, 0 7px 0 #1A6BE0, 0 10px 0 #0A3494, 0 18px 24px rgb(4 20 80 / .5);
+  position: absolute; z-index: 2; left: 0; right: 0; top: 88px; text-align: center; white-space: nowrap;
+  font: 400 min(12.6vw, 8.8rem)/1 var(--dick); letter-spacing: .005em; color: #fff;
+  text-shadow: 0 .02em 0 #BFEFFF, 0 .04em 0 #7FD9FF, 0 .07em 0 #1A6BE0, 0 .1em 0 #0A3494;
 }
+/* Die Buchstaben tanzen aus der Reihe */
+h1 span { display: inline-block; transform: translateY(-.045em) rotate(-3deg); } h1 span:nth-child(even) { transform: translateY(.045em) rotate(3deg); }
 #dabei { --s: min(21.5vw, 138px); position: absolute; z-index: 1; left: 50%; bottom: 0; }
 .stab { position: absolute; width: calc(var(--s) * .93); left: calc(var(--x) * var(--s) - var(--s) * .465); bottom: calc(26px + var(--y) * var(--s) * .92); z-index: calc(2 - var(--y)); }
 .heb { animation: auftauchen var(--t) ease-in-out infinite alternate; }
@@ -110,7 +112,7 @@ h2, legend { font: 400 1.5rem/1.2 var(--dick); padding: 0; }
 #qr { width: 148px; height: 148px; border-radius: 16px; image-rendering: pixelated; box-shadow: 0 6px 0 rgb(18 38 94 / .25); }
 #warte { font-weight: 700; margin-bottom: 8px; } #warte:empty { display: none; }
 #verlassen { margin: 0 0 16px; }
-#menue.drin .held { height: clamp(300px, 44svh, 440px); } #menue.drin h1 { font-size: clamp(3.4rem, 15vw, 6rem); top: 70px; }
+#menue.drin .held { height: clamp(300px, 44svh, 440px); } #menue.drin h1 { top: 74px; }
 #menue.voll .held { height: clamp(352px, 52svh, 480px); }
 .wer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 11px 0 14px; max-width: 460px; }
 .wer .kappe { flex-direction: column; padding: 8px 2px 6px; } .wer .gesicht { width: 70%; } .wer b { font: 400 1.05rem/1.2 var(--dick); }
@@ -127,7 +129,7 @@ h2, legend { font: 400 1.5rem/1.2 var(--dick); padding: 0; }
 .fuss { position: sticky; bottom: 0; padding: 22px 0 max(16px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--emaille) 22px); }
 @media (min-width: 900px) {
   .held, #menue.drin .held { height: clamp(430px, 56svh, 560px); }
-  .ente { width: 92px; top: 14px; } .wasser { inset: 84px 0 0; } h1, #menue.drin h1 { top: 104px; font-size: 9rem; }
+  .ente { width: 92px; top: 14px; } .wasser { inset: 84px 0 0; } h1, #menue.drin h1 { top: 104px; }
   #dabei { --s: min(11.5vw, 140px); }
   .stab { left: calc(var(--xb) * var(--s) - var(--s) * .465); bottom: 40px; }
   .tafel { display: grid; grid-template-columns: 420px minmax(0, 1fr); column-gap: 56px; padding: 0 max(32px, calc(50% - 580px)); }

@@ -189,7 +189,7 @@ $('#beitritt').onsubmit = (e) => {
 $('#verlassen').onclick = verlasseRaum;
 $('#teilen').onclick = async () => {
   try {
-    if (navigator.share) return await navigator.share({ title: 'Reaktor', text: `Spiel mit, Raum ${raum.code}`, url: link() });
+    if (navigator.share) return await navigator.share({ title: 'Kernschmackes', text: `Spiel mit, Raum ${raum.code}`, url: link() });
     await navigator.clipboard.writeText(link()); melde('Der Link ist kopiert.');
   } catch (e) { if (e.name !== 'AbortError') melde(link()); }
 };
