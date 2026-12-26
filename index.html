@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Reaktor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#A9C0B0">
+<meta name="description" content="Reaktionsspiel für zwei bis vier Leute an einem Gerät. Wer im richtigen Moment zuerst drückt, bekommt den Punkt.">
+<meta property="og:title" content="Reaktor">
+<meta property="og:description" content="Zwei bis vier Leute, ein Handy in der Mitte. Wer im richtigen Moment zuerst drückt, bekommt den Punkt.">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="menue">
+  <section class="pult">
+    <h1>Reaktor</h1>
+    <p class="regel"><span class="handy">Legt das Gerät zwischen euch.</span><span class="tastatur">Setzt euch zusammen vor die Tastatur, jeder bekommt eine Taste.</span> Wer im richtigen Moment zuerst drückt, bekommt einen Punkt. Wer falsch drückt, verliert einen.</p>
+
+    <h2 id="l-wer">Wer spielt mit?</h2>
+    <div class="wer" role="group" aria-labelledby="l-wer"></div>
+
+    <fieldset class="stufe">
+      <legend>Wie schwer?</legend>
+      <label><input type="radio" name="stufe" value="0"><span>Leicht</span></label>
+      <label><input type="radio" name="stufe" value="1"><span>Mittel</span></label>
+      <label><input type="radio" name="stufe" value="2"><span>Schwer</span></label>
+      <label><input type="radio" name="stufe" value="3"><span>Irre</span></label>
+    </fieldset>
+
+    <button id="schnell" class="los">Schnelles Spiel</button>
+    <p class="neben">6 zufällige Minispiele mit je 5 Runden</p>
+    <label class="ton"><input type="checkbox" id="ton"> Ton und Vibration</label>
+  </section>
+
+  <section class="auswahl">
+    <div class="kopf">
+      <h2>Oder selbst aussuchen</h2>
+      <button id="alle" class="leise">Alle abwählen</button>
+    </div>
+    <div class="liste"></div>
+    <div class="fuss"><button id="eigenes" class="los zwei"></button></div>
+  </section>
+</main>
+
+<div id="spiel" hidden>
+  <div class="seite oben"></div>
+  <div class="steg">
+    <span class="stand"></span>
+    <span class="lampen" aria-hidden="true"></span>
+    <button id="pause" aria-label="Pause"><i></i><i></i></button>
+  </div>
+  <div class="seite unten"></div>
+</div>
+
+<dialog id="pausiert">
+  <h2>Pause</h2>
+  <button id="weiter" class="los">Weiter spielen</button>
+  <button id="abbruch" class="leise">Spiel beenden</button>
+</dialog>
+<p id="ansage" class="unsichtbar" aria-live="polite"></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

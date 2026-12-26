@@ -1,0 +1,27 @@
+// [Land, Hauptstadt, bekannte andere Stadt im selben Land]
+// Die ersten 24 kommen auf "Leicht" dran, auf "Mittel" 44, danach alle.
+export const LAENDER = [
+  ['Deutschland', 'Berlin', 'Hamburg'], ['Frankreich', 'Paris', 'Lyon'], ['Italien', 'Rom', 'Mailand'],
+  ['Spanien', 'Madrid', 'Barcelona'], ['Österreich', 'Wien', 'Salzburg'], ['Schweiz', 'Bern', 'Zürich'],
+  ['Polen', 'Warschau', 'Krakau'], ['Portugal', 'Lissabon', 'Porto'], ['Griechenland', 'Athen', 'Thessaloniki'],
+  ['Dänemark', 'Kopenhagen', 'Aarhus'], ['Schweden', 'Stockholm', 'Göteborg'], ['Norwegen', 'Oslo', 'Bergen'],
+  ['Finnland', 'Helsinki', 'Tampere'], ['Belgien', 'Brüssel', 'Antwerpen'], ['Großbritannien', 'London', 'Manchester'],
+  ['Irland', 'Dublin', 'Cork'], ['Tschechien', 'Prag', 'Brünn'], ['Ungarn', 'Budapest', 'Debrecen'],
+  ['Russland', 'Moskau', 'Sankt Petersburg'], ['USA', 'Washington', 'New York'], ['Japan', 'Tokio', 'Osaka'],
+  ['China', 'Peking', 'Shanghai'], ['Ägypten', 'Kairo', 'Alexandria'], ['Türkei', 'Ankara', 'Istanbul'],
+  ['Niederlande', 'Amsterdam', 'Rotterdam'], ['Kroatien', 'Zagreb', 'Split'], ['Bulgarien', 'Sofia', 'Warna'],
+  ['Rumänien', 'Bukarest', 'Cluj'], ['Ukraine', 'Kiew', 'Odessa'], ['Serbien', 'Belgrad', 'Novi Sad'],
+  ['Slowakei', 'Bratislava', 'Košice'], ['Slowenien', 'Ljubljana', 'Maribor'], ['Island', 'Reykjavík', 'Akureyri'],
+  ['Kanada', 'Ottawa', 'Toronto'], ['Mexiko', 'Mexiko-Stadt', 'Cancún'], ['Brasilien', 'Brasília', 'Rio de Janeiro'],
+  ['Argentinien', 'Buenos Aires', 'Córdoba'], ['Australien', 'Canberra', 'Sydney'], ['Neuseeland', 'Wellington', 'Auckland'],
+  ['Indien', 'Neu-Delhi', 'Mumbai'], ['Thailand', 'Bangkok', 'Chiang Mai'], ['Vietnam', 'Hanoi', 'Ho-Chi-Minh-Stadt'],
+  ['Südkorea', 'Seoul', 'Busan'], ['Marokko', 'Rabat', 'Casablanca'],
+  ['Estland', 'Tallinn', 'Tartu'], ['Lettland', 'Riga', 'Daugavpils'], ['Litauen', 'Vilnius', 'Kaunas'],
+  ['Albanien', 'Tirana', 'Durrës'], ['Kenia', 'Nairobi', 'Mombasa'], ['Nigeria', 'Abuja', 'Lagos'],
+  ['Äthiopien', 'Addis Abeba', 'Gondar'], ['Senegal', 'Dakar', 'Saint-Louis'], ['Tunesien', 'Tunis', 'Sousse'],
+  ['Kuba', 'Havanna', 'Santiago de Cuba'], ['Peru', 'Lima', 'Cusco'], ['Kolumbien', 'Bogotá', 'Medellín'],
+  ['Ecuador', 'Quito', 'Guayaquil'], ['Venezuela', 'Caracas', 'Maracaibo'], ['Uruguay', 'Montevideo', 'Salto'],
+  ['Pakistan', 'Islamabad', 'Karatschi'], ['Iran', 'Teheran', 'Isfahan'], ['Irak', 'Bagdad', 'Basra'],
+  ['Kasachstan', 'Astana', 'Almaty'], ['Philippinen', 'Manila', 'Cebu'], ['Malaysia', 'Kuala Lumpur', 'George Town'],
+  ['Georgien', 'Tiflis', 'Batumi'], ['Mongolei', 'Ulaanbaatar', 'Erdenet'], ['Nepal', 'Kathmandu', 'Pokhara'],
+];
